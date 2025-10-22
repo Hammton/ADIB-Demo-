@@ -44,10 +44,18 @@ export const getThreadList = async (): Promise<Thread[]> => {
 };
 
 export const addMessages = async (threadId: string, ...messages: Message[]) => {
-  const thread = threadStore.get(threadId);
+  let thread = threadStore.get(threadId);
+  
   if (!thread) {
-    // To mimic findUniqueOrThrow
-    throw new Error(`Thread with id ${threadId} not found.`);
+    // Thread not found (likely from previous session), create it automatically
+    console.warn(`Thread with id ${threadId} not found. Creating new thread.`);
+    thread = {
+      id: threadId,
+      name: "Restored Conversation",
+      createdAt: new Date(),
+      messages: [],
+    };
+    threadStore.set(threadId, thread);
   }
 
   thread.messages.push(...messages);
@@ -59,8 +67,9 @@ export const getUIThreadMessages = async (
   const thread = threadStore.get(threadId);
 
   if (!thread) {
-    // To mimic findUniqueOrThrow
-    throw new Error(`Thread with id ${threadId} not found.`);
+    // Thread not found (likely from previous session), return empty array
+    console.warn(`Thread with id ${threadId} not found. Returning empty messages.`);
+    return [];
   }
 
   const messages = thread.messages ?? [];
@@ -83,8 +92,9 @@ export const getLLMThreadMessages = async (
   const thread = threadStore.get(threadId);
 
   if (!thread) {
-    // To mimic findUniqueOrThrow
-    throw new Error(`Thread with id ${threadId} not found.`);
+    // Thread not found (likely from previous session), return empty array to start fresh
+    console.warn(`Thread with id ${threadId} not found. Starting fresh conversation.`);
+    return [];
   }
 
   const messages = thread.messages ?? [];

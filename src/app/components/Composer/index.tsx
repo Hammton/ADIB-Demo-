@@ -95,14 +95,21 @@ export const Composer = ({
     })
       .then((res) => res.json())
       .then((data) => {
-        setSuggestions(data.relatedQueries);
+        // Only update suggestions if data is valid
+        if (data && data.relatedQueries && Array.isArray(data.relatedQueries)) {
+          setSuggestions(data.relatedQueries);
+        }
+      })
+      .catch((error) => {
+        // Silently handle errors - keep existing suggestions
+        console.warn('Failed to fetch related queries:', error);
       });
   }, [isRunning, messages, messages.length]);
 
   return (
     <div className="flex flex-col gap-l bg-none relative">
       <AnimatePresence>
-        {suggestions.length > 0 && (
+        {suggestions && suggestions.length > 0 && (
           <Suggestions
             key="suggestions"
             suggestions={suggestions}

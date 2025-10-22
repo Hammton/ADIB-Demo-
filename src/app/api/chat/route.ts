@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const tools = await serverConfig.fetchTools(c1Response.writeThinkItem);
 
   const runToolsResponse = client.beta.chat.completions.runTools({
-    model: "c1/anthropic/claude-3.5-sonnet/v-20250709",
+    model: "c1-exp/anthropic/claude-3.5-haiku/v-20250709",
     messages: [
       {
         role: "system",
@@ -86,27 +86,37 @@ export async function POST(req: NextRequest) {
   });
 
   runToolsResponse.on("end", async () => {
-    c1Response.end();
+    try {
+      c1Response.end();
+    } catch (error) {
+      // Stream may already be closed, ignore this error
+      console.warn("Stream already closed:", error);
+    }
+    
     // store messages on end only if there is no error
     if (isError) {
       return;
     }
 
-    const runToolsMessagesWithId = allRunToolsMessages.map((m, index) => {
-      const id =
-        allRunToolsMessages.length - 1 === index // for last message (the response shown to user), use the responseId as provided by the UI
-          ? responseId
-          : crypto.randomUUID();
+    try {
+      const runToolsMessagesWithId = allRunToolsMessages.map((m, index) => {
+        const id =
+          allRunToolsMessages.length - 1 === index // for last message (the response shown to user), use the responseId as provided by the UI
+            ? responseId
+            : crypto.randomUUID();
 
-      return {
-        ...m,
-        id,
-      };
-    });
+        return {
+          ...m,
+          id,
+        };
+      });
 
-    const messagesToStore = [prompt, ...runToolsMessagesWithId];
+      const messagesToStore = [prompt, ...runToolsMessagesWithId];
 
-    await addMessages(threadId, ...messagesToStore);
+      await addMessages(threadId, ...messagesToStore);
+    } catch (error) {
+      console.error("Error storing messages:", error);
+    }
   });
 
   return new Response(c1Response.responseStream, {

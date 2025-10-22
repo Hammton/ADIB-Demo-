@@ -21,12 +21,12 @@ const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-s">
         <Image
           src="/agent-logo.svg"
-          alt="FiMarket Copilot"
+          alt="ADIB Co-Pilot"
           width={36}
           height={36}
         />
         <p className="text-md text-primary">
-          FiMarket <span className="text-secondary">Copilot</span>
+          ADIB <span className="text-secondary">Co-Pilot</span>
         </p>
       </div>
 

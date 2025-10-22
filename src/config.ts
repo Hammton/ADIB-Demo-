@@ -10,15 +10,23 @@ type Config = {
 export const config: Config = {
   prefilledSuggestions: [
     {
-      text: "Explain Apple's revenue trend over the past 5 years",
-      type: "explain",
+      text: "Show me a breakdown of all components by type with charts",
+      type: "analyze",
     },
     {
-      text: "Investigate Nvidia's revenue growth since 2020",
+      text: "Visualize applications by lifecycle status",
+      type: "analyze",
+    },
+    {
+      text: "Show me the most connected applications with a network graph",
       type: "investigate",
     },
     {
-      text: "Analyze Tesla's net profit this year",
+      text: "Compare active vs retired components with charts",
+      type: "analyze",
+    },
+    {
+      text: "Show me applications per department with visualization",
       type: "analyze",
     },
   ],

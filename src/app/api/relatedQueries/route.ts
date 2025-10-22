@@ -1,33 +1,36 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { NextResponse } from "next/server";
 import { responseSchema } from "./responseSchema";
 import { systemPrompt } from "./systemPrompt";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_KEY,
+const client = new OpenAI({
+  baseURL: "https://api.thesys.dev/v1/embed",
+  apiKey: process.env.THESYS_API_KEY,
 });
 
 export const POST = async (req: Request) => {
   const { message } = await req.json();
 
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
+  const response = await client.chat.completions.create({
+    model: "c1-latest",
     max_tokens: 1024,
-    system: systemPrompt,
-    messages: [{ role: "user", content: message }],
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: message }
+    ],
     stream: false,
   });
 
-  const firstBlock = response.content[0];
+  const firstChoice = response.choices[0];
 
-  if (!firstBlock || firstBlock.type !== "text") {
+  if (!firstChoice || !firstChoice.message?.content) {
     return NextResponse.json(
       { error: "Invalid response from model" },
       { status: 500 }
     );
   }
 
-  let jsonToParse = firstBlock.text;
+  let jsonToParse = firstChoice.message.content;
 
   // Extract JSON from the response, handling markdown and conversational text
   if (jsonToParse.includes("```json")) {
@@ -45,9 +48,7 @@ export const POST = async (req: Request) => {
     return NextResponse.json(data);
   } catch (e) {
     console.error("Error parsing related queries response", e);
-    return NextResponse.json(
-      { error: "Invalid response from model" },
-      { status: 500 }
-    );
+    // Return empty array instead of error to prevent UI disruption
+    return NextResponse.json({ relatedQueries: [] });
   }
 };

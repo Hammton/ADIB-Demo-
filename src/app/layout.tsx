@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Analytics + C1",
-  description: "Generative UI Analytics powered by Thesys C1",
+  title: "Enterprise Architecture Analytics | Powered by ABACUS & C1",
+  description: "AI-powered enterprise architecture analysis with ABACUS data and Thesys C1 GenUI",
 };
 
 export default function RootLayout({
@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} antialiased`}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.className} antialiased`} suppressHydrationWarning>
         <PostHogProvider>
           {children}
         </PostHogProvider>

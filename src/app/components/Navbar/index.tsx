@@ -70,7 +70,7 @@ export const NavBar = () => {
             onClick={toggleDropdown}
             className="flex items-center gap-1 text-primary hover:text-secondary transition-colors cursor-pointer"
           >
-            <span>Analytics</span>
+            <span>Enterprise Architecture</span>
             <span className="block md:hidden text-secondary text-sm"> / by Thesys</span>
             <ChevronDown
               size={16}
